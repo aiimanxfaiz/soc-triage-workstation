@@ -1,0 +1,41 @@
+{
+  "hits": {
+    "total": { "value": 3 },
+    "hits": [
+      {
+        "_id": "1795190001.100",
+        "_index": "wazuh-alerts-4.x-2026.11.20",
+        "_source": {
+          "id": "1795190001.100",
+          "timestamp": "2026-11-20T15:00:01.000+0000",
+          "agent": { "id": "010", "name": "web-01", "ip": "10.0.2.10" },
+          "rule": { "id": "31101", "level": 5, "description": "Web 400 scan", "mitre": { "id": ["T1595"], "tactic": ["Discovery"] } },
+          "decoder": { "name": "web-accesslog" },
+          "data": { "srcip": "203.0.113.77", "dstip": "10.0.2.10" },
+          "full_log": "203.0.113.77 GET /admin 404"
+        },
+        "sort": ["2026-11-20T15:00:01.000+0000", "1795190001.100"]
+      },
+      {
+        "_id": "1795190002.bad",
+        "_index": "wazuh-alerts-4.x-2026.11.20",
+        "_source": "not-a-dict",
+        "sort": ["2026-11-20T15:00:02.000+0000", "1795190002.bad"]
+      },
+      {
+        "_id": "1795190003.200",
+        "_index": "wazuh-alerts-4.x-2026.11.20",
+        "_source": {
+          "id": "1795190003.200",
+          "timestamp": "2026-11-20T15:00:03.000+0000",
+          "agent": { "id": "010", "name": "web-01", "ip": "10.0.2.10" },
+          "rule": { "id": "31103", "level": 7, "description": "SQL injection attempt", "mitre": { "id": ["T1190"], "tactic": ["Initial Access"] } },
+          "decoder": { "name": "web-accesslog" },
+          "data": { "srcip": "203.0.113.77", "dstip": "10.0.2.10" },
+          "full_log": "203.0.113.77 GET /search?q=1' OR 1=1-- 500"
+        },
+        "sort": ["2026-11-20T15:00:03.000+0000", "1795190003.200"]
+      }
+    ]
+  }
+}

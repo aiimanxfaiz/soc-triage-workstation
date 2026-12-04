@@ -1,0 +1,22 @@
+# Python / Backend
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/.env
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Environment & Local Artifacts
+.env
+*.log
+.antislop-pixel/
+frontend/.env*.local

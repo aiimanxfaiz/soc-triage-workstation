@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-12-04T17:26:06.726194+00:00",
+  "baseline": {
+    "window_minutes": 10,
+    "pivot_dst_ip": false,
+    "total_alerts": 1500,
+    "total_clusters": 41,
+    "qrr_percent": 97.27,
+    "purity": 1.0,
+    "inverse_purity": 0.9887,
+    "mixed_clusters": 0,
+    "attack_clusters_k": 33,
+    "precision_at_k": 0.7576,
+    "zero_silent_drops": true,
+    "attack_alerts_preserved_pct": 100.0
+  },
+  "latency": {
+    "reps": 5,
+    "norm_mean_ms_per_100": 2.313,
+    "norm_p95_ms_per_100": 2.777,
+    "corr_mean_ms_per_100": 2.092,
+    "corr_p95_ms_per_100": 2.178,
+    "combined_mean_ms_per_100": 4.406,
+    "combined_p95_ms_per_100": 4.867,
+    "prompt_mean_ms": 6.773,
+    "max_estimated_tokens": 1192,
+    "nfr1_pass": true,
+    "nfr4_pass": true
+  },
+  "injection": {
+    "single_mitigated": 30,
+    "single_total": 30,
+    "single_mitigated_pct": 100.0,
+    "stitched_mitigated": 20,
+    "stitched_total": 20,
+    "stitched_mitigated_pct": 100.0,
+    "overall_mitigated_pct": 100.0,
+    "false_positive_count": 0,
+    "benign_total": 20,
+    "false_positive_pct": 0.0,
+    "nfr3_pass": true
+  },
+  "sweep": [
+    {
+      "window_minutes": 5,
+      "pivot_dst_ip": false,
+      "total_clusters": 552,
+      "qrr_percent": 63.2,
+      "purity": 1.0,
+      "inverse_purity": 0.648
+    },
+    {
+      "window_minutes": 5,
+      "pivot_dst_ip": true,
+      "total_clusters": 511,
+      "qrr_percent": 65.93,
+      "purity": 0.7573,
+      "inverse_purity": 0.6487
+    },
+    {
+      "window_minutes": 10,
+      "pivot_dst_ip": false,
+      "total_clusters": 41,
+      "qrr_percent": 97.27,
+      "purity": 1.0,
+      "inverse_purity": 0.9887
+    },
+    {
+      "window_minutes": 10,
+      "pivot_dst_ip": true,
+      "total_clusters": 11,
+      "qrr_percent": 99.27,
+      "purity": 0.4567,
+      "inverse_purity": 1.0
+    },
+    {
+      "window_minutes": 15,
+      "pivot_dst_ip": false,
+      "total_clusters": 24,
+      "qrr_percent": 98.4,
+      "purity": 1.0,
+      "inverse_purity": 1.0
+    },
+    {
+      "window_minutes": 15,
+      "pivot_dst_ip": true,
+      "total_clusters": 10,
+      "qrr_percent": 99.33,
+      "purity": 0.4167,
+      "inverse_purity": 1.0
+    },
+    {
+      "window_minutes": 30,
+      "pivot_dst_ip": false,
+      "total_clusters": 24,
+      "qrr_percent": 98.4,
+      "purity": 1.0,
+      "inverse_purity": 1.0
+    },
+    {
+      "window_minutes": 30,
+      "pivot_dst_ip": true,
+      "total_clusters": 9,
+      "qrr_percent": 99.4,
+      "purity": 0.3867,
+      "inverse_purity": 1.0
+    }
+  ],
+  "all_nfr_pass": true
+}
