@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
@@ -24,7 +24,7 @@ interface AnimatedSelectProps {
   menuMinWidth?: number;
 }
 
-export function AnimatedSelect({
+export const AnimatedSelect = memo(function AnimatedSelect({
   id,
   ariaLabel,
   value,
@@ -86,17 +86,32 @@ export function AnimatedSelect({
         triggerRef.current?.focus();
       }
     };
-    const handleReposition = () => updatePosition();
+    let rafId: number | null = null;
+    const handleReposition = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updatePosition();
+      });
+    };
 
     document.addEventListener("mousedown", handleOutside);
     window.addEventListener("keydown", handleKey);
     window.addEventListener("resize", handleReposition);
-    window.addEventListener("scroll", handleReposition, true);
+    window.addEventListener("scroll", handleReposition, {
+      capture: true,
+      passive: true,
+    });
     return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       document.removeEventListener("mousedown", handleOutside);
       window.removeEventListener("keydown", handleKey);
       window.removeEventListener("resize", handleReposition);
-      window.removeEventListener("scroll", handleReposition, true);
+      window.removeEventListener("scroll", handleReposition, {
+        capture: true,
+      });
     };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -230,4 +245,4 @@ export function AnimatedSelect({
         )}
     </>
   );
-}
+});

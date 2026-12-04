@@ -446,10 +446,10 @@ export default function App() {
         />
 
         <main className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-zinc-950">
-          {/* Subtle warm top gradient glow (dose-capped to 1 ambient layer) */}
+          {/* Subtle warm top gradient glow (dose-capped to 1 ambient layer, zero blur filter) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-0 z-0 h-96 w-full bg-orange-900/10 blur-[100px]"
+            className="pointer-events-none absolute top-0 left-0 z-0 h-96 w-full bg-[radial-gradient(ellipse_75%_65%_at_50%_0%,rgba(124,45,18,0.14),transparent_72%)]"
           />
 
           <TopBar
