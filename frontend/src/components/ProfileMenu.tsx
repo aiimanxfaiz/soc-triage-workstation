@@ -168,7 +168,7 @@ export function ProfileMenu({
                       disabled={busy}
                       onClick={(e) => handleTierSwitch(e, opt.id)}
                       className={cn(
-                        "relative flex h-8 cursor-pointer items-center justify-center rounded-md text-xs font-medium transition-colors duration-200 active:scale-[0.97] disabled:cursor-not-allowed",
+                        "isolate relative flex h-8 cursor-pointer items-center justify-center rounded-md text-xs font-medium transition-colors duration-200 active:scale-[0.97] disabled:cursor-not-allowed",
                         active
                           ? "text-zinc-100"
                           : "text-zinc-400 hover:text-zinc-200"
@@ -179,8 +179,16 @@ export function ProfileMenu({
                           layoutId={pillId}
                           transition={SPRING_PILL}
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-md border border-zinc-700 bg-zinc-800"
-                        />
+                          className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-md bg-[#3a3d42] shadow-sm ring-1 ring-white/10"
+                        >
+                          <motion.span
+                            key={tier}
+                            initial={{ opacity: 0.75 }}
+                            animate={{ opacity: 0 }}
+                            transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
+                            className="pointer-events-none absolute inset-0 rounded-md bg-white"
+                          />
+                        </motion.span>
                       )}
                       <span className="relative z-10 inline-flex items-center">
                         <InlineSpinnerSlot

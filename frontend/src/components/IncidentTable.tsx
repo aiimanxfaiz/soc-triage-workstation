@@ -58,6 +58,39 @@ const STATUS_SELECT_OPTIONS = (
   dotClass: STATUS_DOT_COLOR[st],
 }));
 
+const TABLE_STATE_VARIANTS = {
+  initial: { opacity: 0, y: 6 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.22, ease: EASE_OUT_EXPO },
+  },
+  exit: {
+    opacity: 0,
+    y: -4,
+    transition: { duration: 0.11, ease: EASE_OUT_EXPO },
+  },
+};
+
+function useIsDesktopLg(): boolean {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 1024px)").matches
+      : true
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return isDesktop;
+}
+
 export function IncidentTable({
   incidents,
   totalCount,
@@ -75,6 +108,7 @@ export function IncidentTable({
   tier = "T2",
 }: IncidentTableProps) {
   const updateStatus = useUpdateStatus();
+  const isDesktop = useIsDesktopLg();
   const prevSnapshotsRef = useRef<Map<string, string>>(new Map());
   const [flashingIds, setFlashingIds] = useState<Record<string, boolean>>({});
 
@@ -206,13 +240,14 @@ export function IncidentTable({
       ) : (
         <motion.div
           key="populated"
-          variants={PAGE_VARIANTS}
+          variants={TABLE_STATE_VARIANTS}
           initial="initial"
           animate="animate"
           exit="exit"
         >
           {/* Desktop Table (>= 1024px) */}
-          <div className="hidden overflow-x-auto lg:block">
+          {isDesktop ? (
+          <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-zinc-800/60">
@@ -268,13 +303,13 @@ export function IncidentTable({
                   return (
                     <motion.tr
                       key={inc.cluster_id}
-                      initial={{ opacity: 0, y: 6 }}
+                      initial={{ opacity: 0, y: 5 }}
                       animate={{
                         opacity: isPendingRow ? 0.7 : isClosed ? 0.55 : 1,
                         y: 0,
                         transition: {
-                          duration: 0.26,
-                          delay: Math.min(index * 0.035, 0.35),
+                          duration: 0.2,
+                          delay: Math.min(index * 0.018, 0.16),
                           ease: EASE_OUT_EXPO,
                         },
                       }}
@@ -288,7 +323,7 @@ export function IncidentTable({
                         }
                       }}
                       className={cn(
-                        "group cursor-pointer border-b border-zinc-800/40 transition-all duration-200 ease-out last:border-b-0 hover:bg-zinc-800/35 active:scale-[0.995]",
+                        "group cursor-pointer border-b border-zinc-800/40 transition-colors duration-200 ease-out last:border-b-0 hover:bg-zinc-800/35 active:scale-[0.995]",
                         isSelected && "bg-zinc-800/50",
                         isPendingRow && "pointer-events-none",
                         isFlashing && "animate-row-flash"
@@ -337,15 +372,15 @@ export function IncidentTable({
                           <div className="h-1 w-16 overflow-hidden rounded-full bg-zinc-800">
                             <motion.div
                               className={cn(
-                                "h-full",
+                                "h-full w-full origin-left",
                                 rbaBarColor(inc.rba_risk_score)
                               )}
-                              initial={{ width: 0 }}
+                              initial={{ scaleX: 0 }}
                               animate={{
-                                width: `${rbaPercent(inc.rba_risk_score)}%`,
+                                scaleX: rbaPercent(inc.rba_risk_score) / 100,
                               }}
                               transition={{
-                                duration: 0.45,
+                                duration: 0.32,
                                 ease: EASE_OUT_EXPO,
                               }}
                             />
@@ -477,9 +512,9 @@ export function IncidentTable({
               </tbody>
             </table>
           </div>
-
-          {/* Mobile & Tablet Cards (< 1024px) */}
-          <div className="divide-y divide-zinc-800/60 lg:hidden">
+          ) : (
+          /* Mobile & Tablet Cards (< 1024px) */
+          <div className="divide-y divide-zinc-800/60">
             {incidents.map((inc, index) => {
               const isClosed = inc.status === "Closed";
               const isPendingRow = inc.cluster_id === pendingRowId;
@@ -489,13 +524,13 @@ export function IncidentTable({
               return (
                 <motion.article
                   key={inc.cluster_id}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 5 }}
                   animate={{
                     opacity: isClosed ? 0.6 : 1,
                     y: 0,
                     transition: {
-                      duration: 0.25,
-                      delay: Math.min(index * 0.035, 0.35),
+                      duration: 0.2,
+                      delay: Math.min(index * 0.018, 0.16),
                       ease: EASE_OUT_EXPO,
                     },
                   }}
@@ -527,14 +562,14 @@ export function IncidentTable({
                       <div className="h-1 w-14 overflow-hidden rounded-full bg-zinc-800">
                         <motion.div
                           className={cn(
-                            "h-full",
+                            "h-full w-full origin-left",
                             rbaBarColor(inc.rba_risk_score)
                           )}
-                          initial={{ width: 0 }}
+                          initial={{ scaleX: 0 }}
                           animate={{
-                            width: `${rbaPercent(inc.rba_risk_score)}%`,
+                            scaleX: rbaPercent(inc.rba_risk_score) / 100,
                           }}
-                          transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+                          transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
                         />
                       </div>
                     </div>
@@ -597,6 +632,7 @@ export function IncidentTable({
               );
             })}
           </div>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

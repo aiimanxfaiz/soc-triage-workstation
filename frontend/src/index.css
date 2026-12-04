@@ -74,6 +74,10 @@
   border-color: rgba(255, 255, 255, 0.16);
 }
 
+.stable-scroll-gutter {
+  scrollbar-gutter: stable;
+}
+
 .press-physics {
   position: relative;
   overflow: hidden;

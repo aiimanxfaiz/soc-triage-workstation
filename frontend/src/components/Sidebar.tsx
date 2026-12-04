@@ -278,7 +278,7 @@ export function Sidebar({
                 aria-current={active ? "page" : undefined}
                 aria-busy={isLoadingNav ? "true" : undefined}
                 className={cn(
-                  "press-physics group relative flex min-h-[40px] w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium",
+                  "press-physics isolate group relative flex min-h-[40px] w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium",
                   active
                     ? "text-zinc-100"
                     : "text-zinc-400 hover:bg-zinc-900/50 hover:text-zinc-100",
@@ -290,7 +290,7 @@ export function Sidebar({
                     layoutId={`${layoutPrefix}-active-bg`}
                     transition={SPRING_PILL}
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-md border border-zinc-800/80 bg-zinc-900/90 shadow-sm shadow-black/40"
+                    className="pointer-events-none absolute inset-0 z-0 rounded-md border border-zinc-800/80 bg-zinc-900/90 shadow-sm shadow-black/40"
                   />
                 )}
                 {active && (
@@ -298,7 +298,7 @@ export function Sidebar({
                     layoutId={`${layoutPrefix}-active-bar`}
                     transition={SPRING_PILL}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 my-auto h-5 w-[3px] rounded-full bg-orange-500"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-10 my-auto h-5 w-[3px] rounded-full bg-orange-500"
                   />
                 )}
 

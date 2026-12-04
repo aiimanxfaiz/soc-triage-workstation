@@ -75,7 +75,7 @@ export function IncidentQueueView({
   nowMs,
   tier = "T2",
 }: IncidentQueueViewProps) {
-  const filterTransition = useWeightedTransition(340);
+  const filterTransition = useWeightedTransition(180);
   const [searchBusy, setSearchBusy] = useState(false);
 
   const ingested = metrics?.total_ingested_alerts ?? 0;
@@ -186,10 +186,12 @@ export function IncidentQueueView({
               aria-valuemax={100}
             >
               <motion.div
-                className="h-full bg-orange-500"
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.min(100, Math.max(0, qrr))}%` }}
-                transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+                className="h-full w-full origin-left bg-orange-500"
+                initial={{ scaleX: 0 }}
+                animate={{
+                  scaleX: Math.min(1, Math.max(0, qrr / 100)),
+                }}
+                transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
               />
             </div>
             <p className="text-xs tabular-nums text-zinc-400">
@@ -257,9 +259,9 @@ export function IncidentQueueView({
                     aria-busy={isPendingPill ? "true" : undefined}
                     onClick={(e) => handleFilterClick(e, tier)}
                     className={cn(
-                      "press-physics relative inline-flex h-8 items-center rounded-full px-3 text-xs font-medium",
+                      "press-physics isolate relative inline-flex h-8 items-center rounded-full px-3 text-xs font-medium",
                       activeFilter
-                        ? "text-zinc-950"
+                        ? "text-zinc-100"
                         : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100",
                       isPendingPill && "pointer-events-none opacity-70"
                     )}
@@ -269,15 +271,25 @@ export function IncidentQueueView({
                         layoutId="queue-filter-pill"
                         transition={SPRING_PILL}
                         aria-hidden="true"
-                        className="absolute inset-0 -z-10 rounded-full bg-zinc-100 shadow-sm"
-                      />
+                        className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-full bg-[#3a3d42] shadow-sm ring-1 ring-white/10"
+                      >
+                        <motion.span
+                          key={priorityFilter}
+                          initial={{ opacity: 0.85 }}
+                          animate={{ opacity: 0 }}
+                          transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
+                          className="pointer-events-none absolute inset-0 rounded-full bg-white"
+                        />
+                      </motion.span>
                     )}
-                    <InlineSpinnerSlot
-                      loading={isPendingPill}
-                      size={14}
-                      className="text-orange-500"
-                    />
-                    <span className="relative z-10">{tier}</span>
+                    <span className="relative z-10 inline-flex items-center">
+                      <InlineSpinnerSlot
+                        loading={isPendingPill}
+                        size={14}
+                        className="text-orange-400"
+                      />
+                      <span>{tier}</span>
+                    </span>
                   </button>
                 );
               })}

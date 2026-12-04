@@ -494,7 +494,7 @@ export default function App() {
             )}
           </AnimatePresence>
 
-          <div className="relative z-10 flex-1 overflow-y-auto overscroll-contain p-4 md:p-8">
+          <div className="stable-scroll-gutter relative z-10 flex-1 overflow-y-auto overscroll-contain p-4 md:p-8">
             <AnimatePresence mode="wait">{renderView()}</AnimatePresence>
           </div>
         </main>

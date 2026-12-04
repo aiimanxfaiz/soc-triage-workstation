@@ -526,9 +526,9 @@ export function ThreatAnalysisView({
                   switchTab(tab.id);
                 }}
                 className={cn(
-                  "press-physics relative inline-flex h-8 items-center rounded-full px-3.5 text-sm font-medium",
+                  "press-physics isolate relative inline-flex h-8 items-center rounded-full px-3.5 text-sm font-medium",
                   active
-                    ? "text-zinc-950"
+                    ? "text-zinc-100"
                     : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100",
                   isTabLoading && "pointer-events-none opacity-70"
                 )}
@@ -538,27 +538,37 @@ export function ThreatAnalysisView({
                     layoutId="analysis-tab-pill"
                     transition={SPRING_PILL}
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-full bg-zinc-100 shadow-sm"
-                  />
-                )}
-                <InlineSpinnerSlot
-                  loading={isTabLoading}
-                  size={14}
-                  className="text-orange-500"
-                />
-                <span className="relative z-10">{tab.label}</span>
-                {tab.badge && (
-                  <span
-                    className={cn(
-                      "relative z-10 ml-1.5 rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums",
-                      active
-                        ? "bg-zinc-900/15 text-zinc-900"
-                        : "bg-zinc-800 text-zinc-300"
-                    )}
+                    className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-full bg-[#3a3d42] shadow-sm ring-1 ring-white/10"
                   >
-                    {tab.badge}
-                  </span>
+                    <motion.span
+                      key={activeTab}
+                      initial={{ opacity: 0.85 }}
+                      animate={{ opacity: 0 }}
+                      transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
+                      className="pointer-events-none absolute inset-0 rounded-full bg-white"
+                    />
+                  </motion.span>
                 )}
+                <span className="relative z-10 inline-flex items-center">
+                  <InlineSpinnerSlot
+                    loading={isTabLoading}
+                    size={14}
+                    className="text-orange-400"
+                  />
+                  <span>{tab.label}</span>
+                  {tab.badge && (
+                    <span
+                      className={cn(
+                        "ml-1.5 rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums",
+                        active
+                          ? "bg-zinc-900/60 text-zinc-200"
+                          : "bg-zinc-800 text-zinc-300"
+                      )}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}
