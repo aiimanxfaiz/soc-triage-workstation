@@ -22,6 +22,7 @@ interface TopBarProps {
 }
 
 const VIEW_LABELS: Record<ActiveView, string> = {
+  overview: "Overview",
   queue: "Incident Queue",
   analysis: "Threat Analysis",
   mitre: "MITRE Coverage",
@@ -98,9 +99,9 @@ export function TopBar({
             type="button"
             onClick={(e) => {
               triggerRipple(e);
-              onGoQueue();
+              onNavigate("overview");
             }}
-            aria-label="Home: Incident Queue"
+            aria-label="Home: Overview"
             className="press-physics flex min-h-[36px] items-center rounded px-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
@@ -179,7 +180,7 @@ export function TopBar({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 3 }}
             transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-            className="hidden text-xs font-medium tabular-nums text-zinc-400 lg:inline"
+            className="hidden w-[152px] shrink-0 truncate text-right text-xs font-medium tabular-nums text-zinc-400 lg:inline-block"
           >
             {simText}
           </motion.span>

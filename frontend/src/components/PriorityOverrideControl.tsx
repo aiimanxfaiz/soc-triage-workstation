@@ -5,7 +5,7 @@ import { AnimatedSelect } from "@/components/ui/AnimatedSelect";
 import { IconSpinnerSwap } from "@/components/ui/Spinner";
 import { useOverridePriority } from "@/hooks/useIncidents";
 import { EASE_OUT_EXPO, triggerRipple } from "@/lib/motion";
-import { cn, PRIORITY_BADGE } from "@/lib/utils";
+import { cn, PRIORITY_TEXT } from "@/lib/utils";
 import type { Priority } from "@/types/incident";
 
 interface PriorityOverrideControlProps {
@@ -18,10 +18,10 @@ interface PriorityOverrideControlProps {
 }
 
 const PRIORITY_DOTS: Record<Priority, string> = {
-  Critical: "bg-red-500",
-  High: "bg-orange-500",
-  Medium: "bg-amber-500",
-  Low: "bg-blue-500",
+  Critical: "bg-red-500/80",
+  High: "bg-orange-400/70",
+  Medium: "bg-zinc-400/70",
+  Low: "bg-zinc-600/60",
 };
 
 /**
@@ -153,10 +153,10 @@ export function PriorityOverrideControl({
         onChange={handleSelectChange}
         menuMinWidth={195}
         triggerClassName={cn(
-          "min-h-[38px] min-w-[165px] px-3 text-xs",
+          "min-h-[38px] min-w-[165px] border-zinc-700 bg-zinc-900/90 px-3 text-xs hover:bg-zinc-800",
           currentOverride
-            ? PRIORITY_BADGE[badgePriority]
-            : "border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:bg-zinc-800"
+            ? PRIORITY_TEXT[badgePriority]
+            : "text-zinc-200"
         )}
       />
 

@@ -13,6 +13,7 @@ import {
   IconSpinnerSwap,
   InlineSpinnerSlot,
   PanelSpinner,
+  Spinner,
 } from "@/components/ui/Spinner";
 import { useUpdateStatus } from "@/hooks/useIncidents";
 import { EASE_OUT_EXPO, PAGE_VARIANTS, triggerRipple } from "@/lib/motion";
@@ -21,7 +22,7 @@ import {
   effectivePriority,
   formatRelative,
   formatTime,
-  PRIORITY_BADGE,
+  PRIORITY_TEXT,
   rbaBarColor,
   rbaPercent,
   STATUS_CLASS,
@@ -154,13 +155,13 @@ const DesktopIncidentRow = memo(function DesktopIncidentRow({
         isFlashing && "animate-row-flash"
       )}
     >
-      <td className="px-5 py-3.5">
+      <td className="px-4 py-3.5">
         <div className="flex flex-col items-start gap-1">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={cn(
-                "inline-flex items-center rounded px-2 py-0.5 text-xs font-medium",
-                PRIORITY_BADGE[effectivePriority(inc)]
+                "inline-flex items-center text-xs",
+                PRIORITY_TEXT[effectivePriority(inc)]
               )}
             >
               {effectivePriority(inc)}
@@ -184,7 +185,10 @@ const DesktopIncidentRow = memo(function DesktopIncidentRow({
         </div>
       </td>
 
-      <td className="px-3 py-3.5 font-mono text-xs text-zinc-300">
+      <td
+        className="truncate px-2 py-3.5 font-mono text-xs text-zinc-300"
+        title={inc.cluster_id}
+      >
         {inc.cluster_id}
       </td>
 
@@ -193,7 +197,7 @@ const DesktopIncidentRow = memo(function DesktopIncidentRow({
           <span className="w-10 font-mono text-xs font-medium tabular-nums text-zinc-200">
             {inc.rba_risk_score.toFixed(1)}
           </span>
-          <div className="h-1 w-16 overflow-hidden rounded-full bg-zinc-800">
+          <div className="h-1 w-12 overflow-hidden rounded-full bg-zinc-800">
             <motion.div
               className={cn(
                 "h-full w-full origin-left",
@@ -213,11 +217,17 @@ const DesktopIncidentRow = memo(function DesktopIncidentRow({
       </td>
 
       <td className="px-3 py-3.5">
-        <div className="flex flex-col">
-          <span className="font-mono text-xs font-medium text-zinc-100 group-hover:text-white">
+        <div className="flex min-w-0 flex-col">
+          <span
+            className="truncate font-mono text-xs font-medium text-zinc-100 group-hover:text-white"
+            title={inc.entity_key}
+          >
             {inc.entity_key}
           </span>
-          <span className="truncate text-xs text-zinc-400">
+          <span
+            className="truncate text-xs text-zinc-400"
+            title={inc.agent_names.join(", ")}
+          >
             {inc.agent_names.join(", ")}
           </span>
         </div>
@@ -233,15 +243,16 @@ const DesktopIncidentRow = memo(function DesktopIncidentRow({
         </td>
       )}
 
-      <td className="px-3 py-3.5">
+      <td className="min-w-0 px-3 py-3.5">
         {inc.mitre_tactics.length === 0 ? (
           <span className="text-xs text-zinc-400">None</span>
         ) : (
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-1">
             {shownTactics.map((tactic) => (
               <span
                 key={tactic}
-                className="rounded border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 text-[11px] font-medium text-zinc-300"
+                className="max-w-full truncate rounded border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 text-[11px] font-medium text-zinc-300"
+                title={tactic}
               >
                 {tactic}
               </span>
@@ -300,7 +311,7 @@ const DesktopIncidentRow = memo(function DesktopIncidentRow({
         )}
       </td>
 
-      <td className="pr-4 text-right">
+      <td className="pr-3 text-right">
         <IconSpinnerSwap
           loading={isPendingRow}
           size={16}
@@ -353,8 +364,8 @@ const MobileIncidentCard = memo(function MobileIncidentCard({
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={cn(
-              "inline-flex items-center rounded px-2 py-0.5 text-xs font-medium",
-              PRIORITY_BADGE[effectivePriority(inc)]
+              "inline-flex items-center text-xs",
+              PRIORITY_TEXT[effectivePriority(inc)]
             )}
           >
             {effectivePriority(inc)}
@@ -415,7 +426,14 @@ const MobileIncidentCard = memo(function MobileIncidentCard({
             size={14}
             className="text-orange-400"
           />
-          <span>{isPendingRow ? "Opening..." : "Analyze Threat"}</span>
+          <span
+            className={cn(
+              "transition-opacity duration-150",
+              isPendingRow && "opacity-0"
+            )}
+          >
+            Analyze Threat
+          </span>
         </Button>
         <AnimatedSelect
           ariaLabel={`Triage status for ${inc.cluster_id}`}
@@ -500,27 +518,21 @@ export function IncidentTable({
 
   const stateKey = isLoading
     ? "loading"
-    : isFiltering
-      ? "filtering"
-      : isError
-        ? "error"
-        : totalCount === 0
-          ? "empty"
-          : incidents.length === 0
-            ? "filtered-empty"
-            : "populated";
+    : isError
+      ? "error"
+      : totalCount === 0
+        ? "empty"
+        : incidents.length === 0
+          ? "filtered-empty"
+          : "populated";
 
   return (
     <AnimatePresence mode="wait">
-      {stateKey === "loading" || stateKey === "filtering" ? (
+      {stateKey === "loading" ? (
         <PanelSpinner
           key={stateKey}
           className="min-h-[280px]"
-          label={
-            stateKey === "loading"
-              ? "Loading incident queue"
-              : "Applying filter"
-          }
+          label="Loading incident queue"
         />
       ) : stateKey === "error" ? (
         <motion.div
@@ -599,17 +611,56 @@ export function IncidentTable({
           initial="initial"
           animate="animate"
           exit="exit"
+          aria-busy={isFiltering ? "true" : undefined}
+          className="relative"
         >
+          <AnimatePresence>
+            {isFiltering && (
+              <motion.div
+                key="filter-overlay"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.12 }}
+                role="status"
+                aria-live="polite"
+                className="absolute inset-0 z-20 flex items-center justify-center bg-[#050505]/55 backdrop-blur-[1px]"
+              >
+                <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 text-xs font-medium text-zinc-300">
+                  <Spinner size={14} className="text-orange-400" />
+                  Applying filter
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
           {/* Desktop Table (>= 1024px) */}
           {isDesktop ? (
-          <div className="overflow-x-auto [contain:layout_style]">
-            <table className="w-full border-collapse text-left">
+          // A scroll container here was the source of the filter-switch jump:
+          // overflow-x-auto also makes overflow-y auto, so while rows mount the
+          // wrapper briefly showed a vertical scrollbar, shaving 6px off the
+          // w-full table. The table is table-fixed and never overflows, so clip
+          // instead of scroll to keep the width byte-for-byte stable.
+          <div className="min-w-0 overflow-hidden [contain:layout_style]">
+            <table className="w-full table-fixed border-collapse text-left">
+              <colgroup>
+                <col className="w-[10.5%]" />
+                <col className="w-[8.2%]" />
+                <col className="w-[13%]" />
+                <col className={tier === "T1" ? "w-[19.2%]" : "w-[13.8%]"} />
+                <col className="w-[5.8%]" />
+                {tier === "T2" && <col className="w-[5.4%]" />}
+                <col className="w-[12.5%]" />
+                <col className="w-[8%]" />
+                <col className="w-[15.3%]" />
+                <col className="w-[4.5%]" />
+                <col className="w-[3%]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-zinc-800/60">
-                  <th className="px-5 py-3 text-xs font-medium text-zinc-400">
+                  <th className="px-4 py-3 text-xs font-medium text-zinc-400">
                     Priority
                   </th>
-                  <th className="px-3 py-3 text-xs font-medium text-zinc-400">
+                  <th className="px-2 py-3 text-xs font-medium text-zinc-400">
                     ID
                   </th>
                   <th className="px-3 py-3 text-xs font-medium text-zinc-400">
@@ -638,7 +689,7 @@ export function IncidentTable({
                   <th className="px-3 py-3 text-center text-xs font-medium text-zinc-400">
                     Brief
                   </th>
-                  <th className="w-8 pr-4" aria-hidden="true" />
+                  <th className="pr-3" aria-hidden="true" />
                 </tr>
               </thead>
               <tbody className="text-sm">

@@ -134,7 +134,7 @@ export function IncidentQueueView({
           variants={STAGGER_ITEM}
           className={cn(
             "glass-panel glass-panel-interactive flex flex-col justify-between rounded-xl p-5 hover:-translate-y-[1px] lg:col-span-5",
-            criticals > 0 && "border-red-500/35 bg-red-950/20"
+            criticals > 0 && "border-red-500/30 bg-red-950/15"
           )}
         >
           <div className="flex items-center justify-between gap-2">
@@ -149,17 +149,23 @@ export function IncidentQueueView({
             <span
               className={cn(
                 "text-3xl font-semibold leading-none tracking-tight",
-                criticals > 0 ? "text-red-300" : "text-zinc-100"
+                criticals > 0 ? "text-red-400" : "text-zinc-100"
               )}
             >
               <AnimatedNumber value={criticals} />
             </span>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium tabular-nums text-zinc-300">
-              <span>High: {byPriority.High ?? 0}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+              <span className="font-semibold text-orange-300/85">
+                High: {byPriority.High ?? 0}
+              </span>
               <span className="text-zinc-600">/</span>
-              <span>Med: {byPriority.Medium ?? 0}</span>
+              <span className="font-medium text-zinc-200">
+                Med: {byPriority.Medium ?? 0}
+              </span>
               <span className="text-zinc-600">/</span>
-              <span>Low: {byPriority.Low ?? 0}</span>
+              <span className="font-medium text-zinc-500">
+                Low: {byPriority.Low ?? 0}
+              </span>
             </div>
           </div>
         </motion.div>
@@ -227,7 +233,7 @@ export function IncidentQueueView({
       {/* Main Queue Panel */}
       <section
         aria-labelledby="queue-table-heading"
-        className="glass-panel overflow-hidden rounded-xl"
+        className="min-w-0"
       >
         <div className="flex flex-col gap-3 border-b border-zinc-800/60 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-baseline gap-2.5">
@@ -263,7 +269,7 @@ export function IncidentQueueView({
                       activeFilter
                         ? "text-zinc-100"
                         : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100",
-                      isPendingPill && "pointer-events-none opacity-70"
+                      isPendingPill && "pointer-events-none"
                     )}
                   >
                     {activeFilter && (
@@ -282,12 +288,17 @@ export function IncidentQueueView({
                         />
                       </motion.span>
                     )}
-                    <span className="relative z-10 inline-flex items-center">
-                      <InlineSpinnerSlot
-                        loading={isPendingPill}
-                        size={14}
-                        className="text-orange-400"
-                      />
+                    <InlineSpinnerSlot
+                      loading={isPendingPill}
+                      size={14}
+                      className="text-orange-400"
+                    />
+                    <span
+                      className={cn(
+                        "relative z-10 inline-flex items-center transition-opacity duration-150",
+                        isPendingPill && "opacity-0"
+                      )}
+                    >
                       <span>{tier}</span>
                     </span>
                   </button>

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DemoToast, type DemoToastData } from "@/components/DemoToast";
 import { IncidentQueueView } from "@/components/IncidentQueueView";
 import { MitreCoverageView } from "@/components/MitreCoverageView";
+import { OverviewView } from "@/components/OverviewView";
 import { SettingsView } from "@/components/SettingsView";
 import { Sidebar, type ActiveView } from "@/components/Sidebar";
 import { StateFenceView } from "@/components/StateFenceView";
@@ -52,14 +53,6 @@ function useNow(intervalMs = 15_000): number {
   return now;
 }
 
-const VIEW_LOADING_LABELS: Record<ActiveView, string> = {
-  queue: "Loading incident queue",
-  analysis: "Loading Threat Analysis",
-  mitre: "Loading MITRE coverage",
-  statefence: "Loading AI & StateFence",
-  settings: "Loading Settings",
-};
-
 export default function App() {
   const queryClient = useQueryClient();
   const { connected } = useTriageWebSocket();
@@ -78,7 +71,7 @@ export default function App() {
   const { data: simulation } = useSimulation();
   const startSim = useStartSimulation();
 
-  const [activeView, setActiveView] = useState<ActiveView>("queue");
+  const [activeView, setActiveView] = useState<ActiveView>("overview");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [speed, setSpeed] = useState<number>(5);
   const [priorityFilter, setPriorityFilter] = useState<"All" | Priority>("All");
@@ -94,19 +87,24 @@ export default function App() {
   const nowMs = useNow(15_000);
 
   const viewTransition = useWeightedTransition(400);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
+  // Navigation is committed immediately so the page never collapses into a
+  // spinner (which used to reset scroll and flash a blank frame).
   const handleNavigate = useCallback(
     (view: ActiveView) => {
-      if (view === activeView && !viewTransition.isTransitioning) return;
-      viewTransition.trigger(view, () => {
-        if (view === "analysis" && !selectedId && incidents.length > 0) {
-          setSelectedId(incidents[0].cluster_id);
-        }
-        setActiveView(view);
-      });
+      if (view === activeView) return;
+      if (view === "analysis" && !selectedId && incidents.length > 0) {
+        setSelectedId(incidents[0].cluster_id);
+      }
+      setActiveView(view);
     },
-    [activeView, incidents, selectedId, viewTransition]
+    [activeView, incidents, selectedId]
   );
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  }, [activeView]);
 
   const handleSelectIncident = useCallback(
     (clusterId: string) => {
@@ -120,11 +118,9 @@ export default function App() {
   );
 
   const handleGoQueue = useCallback(() => {
-    if (activeView === "queue" && !viewTransition.isTransitioning) return;
-    viewTransition.trigger("queue", () => {
-      setActiveView("queue");
-    });
-  }, [activeView, viewTransition]);
+    if (activeView === "queue") return;
+    setActiveView("queue");
+  }, [activeView]);
 
   const [demoToast, setDemoToast] = useState<DemoToastData | null>(null);
 
@@ -158,10 +154,11 @@ export default function App() {
           setAnalystTier(nextTier);
           if (
             nextTier === "T1" &&
+            activeView !== "overview" &&
             activeView !== "queue" &&
             activeView !== "analysis"
           ) {
-            setActiveView("queue");
+            setActiveView("overview");
           }
           showToast(
             nextTier === "T1"
@@ -279,6 +276,7 @@ export default function App() {
   }, [activeView, incidents, metrics, queryClient, selectedId]);
 
   const pendingNav: ActiveView | null =
+    viewTransition.pendingKey === "overview" ||
     viewTransition.pendingKey === "queue" ||
     viewTransition.pendingKey === "analysis" ||
     viewTransition.pendingKey === "mitre" ||
@@ -294,8 +292,10 @@ export default function App() {
     : null;
 
   const renderView = () => {
-    if (viewTransition.isTransitioning) {
-      const target = pendingNav ?? activeView;
+    const isWorkspaceReload =
+      viewTransition.pendingKey === "tier" ||
+      viewTransition.pendingKey === "source";
+    if (viewTransition.isTransitioning && isWorkspaceReload) {
       return (
         <PanelSpinner
           key="view-loading"
@@ -303,11 +303,39 @@ export default function App() {
           label={
             viewTransition.pendingKey === "source"
               ? `Loading ${pendingSourceLabel} telemetry`
-              : viewTransition.pendingKey === "tier"
-                ? `Loading ${pendingTierLabel} workspace`
-                : VIEW_LOADING_LABELS[target]
+              : `Loading ${pendingTierLabel} workspace`
           }
         />
+      );
+    }
+
+    if (activeView === "overview") {
+      return (
+        <motion.div
+          key="view-overview"
+          variants={PAGE_VARIANTS}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+        >
+          <OverviewView
+            incidents={incidents}
+            metrics={metrics}
+            status={status}
+            sourceStatus={sourceStatus ?? status?.source}
+            config={config}
+            simulation={simulation}
+            connected={connected}
+            isLoading={isLoading}
+            isError={isError}
+            errorMessage={error instanceof Error ? error.message : undefined}
+            isStarting={startSim.isPending}
+            onRetry={() => refetch()}
+            onStartReplay={() => startSim.mutate({ speed })}
+            onSelectIncident={handleSelectIncident}
+            nowMs={nowMs}
+          />
+        </motion.div>
       );
     }
 
@@ -494,7 +522,10 @@ export default function App() {
             )}
           </AnimatePresence>
 
-          <div className="stable-scroll-gutter relative z-10 flex-1 overflow-y-auto overscroll-contain p-4 md:p-8">
+          <div
+            ref={scrollRef}
+            className="stable-scroll-gutter relative z-10 flex-1 overflow-y-auto overscroll-contain p-4 md:p-8"
+          >
             <AnimatePresence mode="wait">{renderView()}</AnimatePresence>
           </div>
         </main>

@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Gauge,
   LayoutGrid,
   Play,
   RotateCcw,
@@ -36,6 +37,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 export type ActiveView =
+  | "overview"
   | "queue"
   | "analysis"
   | "mitre"
@@ -89,6 +91,7 @@ export function Sidebar({
   const startSim = useStartSimulation();
   const stopSim = useStopSimulation();
   const resetSim = useResetSimulation();
+  const [openMenu, setOpenMenu] = useState<"stream" | "profile" | null>(null);
 
   const isRunning = Boolean(simulation?.running);
   const processed = simulation?.processed ?? 0;
@@ -102,6 +105,11 @@ export function Sidebar({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen, onMobileClose]);
+
+  // Drop any open popover when the mobile drawer closes so it can't re-mount expanded.
+  useEffect(() => {
+    if (!mobileOpen) setOpenMenu(null);
+  }, [mobileOpen]);
 
   const handlePrimaryAction = (e: React.MouseEvent<HTMLButtonElement>) => {
     triggerRipple(e);
@@ -129,6 +137,11 @@ export function Sidebar({
     badge?: string;
     isMonoBadge?: boolean;
   }> = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: Gauge,
+    },
     {
       id: "queue",
       label: "Incident Queue",
@@ -163,7 +176,10 @@ export function Sidebar({
   const navItems =
     tier === "T1"
       ? allNavItems.filter(
-          (item) => item.id === "queue" || item.id === "analysis"
+          (item) =>
+            item.id === "overview" ||
+            item.id === "queue" ||
+            item.id === "analysis"
         )
       : allNavItems;
 
@@ -272,6 +288,7 @@ export function Sidebar({
                 }}
                 onClick={(e) => {
                   triggerRipple(e);
+                  setOpenMenu(null);
                   onNavigate(item.id);
                   onMobileClose();
                 }}
@@ -349,6 +366,8 @@ export function Sidebar({
           connected={connected}
           aiLabel={providerLabel}
           pulseId={sourcePulseId}
+          open={openMenu === "stream"}
+          onOpenChange={(next) => setOpenMenu(next ? "stream" : null)}
           onSelect={async (next) => {
             onMobileClose();
             await onTelemetrySourceChange(next);
@@ -358,6 +377,8 @@ export function Sidebar({
         <div className="border-t border-zinc-800/60 pt-3">
           <ProfileMenu
             tier={tier}
+            open={openMenu === "profile"}
+            onOpenChange={(next) => setOpenMenu(next ? "profile" : null)}
             onTierChange={(next) => {
               onMobileClose();
               onTierChange(next);

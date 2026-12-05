@@ -108,16 +108,20 @@ export function InlineSpinnerSlot({
   size = 16,
   className,
 }: InlineSpinnerSlotProps) {
+  // Zero-footprint overlay: the spinner is absolutely centred inside the
+  // nearest positioned interactive parent, so it never changes that control's
+  // width or nudges siblings during load. Callers dim their own label while
+  // `loading` so the spinner is not drawn on top of text.
   return (
     <AnimatePresence initial={false}>
       {loading && (
         <motion.span
           key="slot"
-          initial={{ opacity: 0, width: 0 }}
-          animate={{ opacity: 1, width: size + 6 }}
-          exit={{ opacity: 0, width: 0 }}
-          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-          className="inline-flex shrink-0 items-center overflow-hidden"
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.6 }}
+          transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
+          className="pointer-events-none absolute inset-0 z-20 inline-flex items-center justify-center"
         >
           <Spinner size={size} className={className ?? "text-orange-500"} />
         </motion.span>

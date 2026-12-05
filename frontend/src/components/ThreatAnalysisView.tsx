@@ -45,7 +45,7 @@ import {
   effectivePriority,
   formatRelative,
   formatTime,
-  PRIORITY_BADGE,
+  PRIORITY_TEXT,
   STATUS_CLASS,
   STATUS_DOT_COLOR,
 } from "@/lib/utils";
@@ -334,7 +334,7 @@ export function ThreatAnalysisView({
               title={`Inspect raw Wazuh log ${inner}`}
               className={cn(
                 "press-physics mx-0.5 inline-flex items-center rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-amber-300 hover:border-amber-400 hover:bg-amber-500/25",
-                isCitLoading && "pointer-events-none opacity-70"
+                isCitLoading && "pointer-events-none"
               )}
             >
               <InlineSpinnerSlot
@@ -342,7 +342,14 @@ export function ThreatAnalysisView({
                 size={14}
                 className="text-amber-300"
               />
-              <span>[{inner}]</span>
+              <span
+                className={cn(
+                  "transition-opacity duration-150",
+                  isCitLoading && "opacity-0"
+                )}
+              >
+                [{inner}]
+              </span>
             </button>
           );
         }
@@ -398,8 +405,8 @@ export function ThreatAnalysisView({
                 </h2>
                 <span
                   className={cn(
-                    "rounded px-2 py-0.5 text-xs font-medium",
-                    PRIORITY_BADGE[effectivePriority(cluster)]
+                    "text-xs",
+                    PRIORITY_TEXT[effectivePriority(cluster)]
                   )}
                 >
                   {effectivePriority(cluster)}
@@ -530,7 +537,7 @@ export function ThreatAnalysisView({
                   active
                     ? "text-zinc-100"
                     : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100",
-                  isTabLoading && "pointer-events-none opacity-70"
+                  isTabLoading && "pointer-events-none"
                 )}
               >
                 {active && (
@@ -549,25 +556,37 @@ export function ThreatAnalysisView({
                     />
                   </motion.span>
                 )}
-                <span className="relative z-10 inline-flex items-center">
-                  <InlineSpinnerSlot
-                    loading={isTabLoading}
-                    size={14}
-                    className="text-orange-400"
-                  />
-                  <span>{tab.label}</span>
-                  {tab.badge && (
-                    <span
-                      className={cn(
-                        "ml-1.5 rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums",
-                        active
-                          ? "bg-zinc-900/60 text-zinc-200"
-                          : "bg-zinc-800 text-zinc-300"
-                      )}
-                    >
-                      {tab.badge}
-                    </span>
+                <InlineSpinnerSlot
+                  loading={isTabLoading}
+                  size={14}
+                  className="text-orange-400"
+                />
+                <span
+                  className={cn(
+                    "relative z-10 inline-flex items-center transition-opacity duration-150",
+                    isTabLoading && "opacity-0"
                   )}
+                >
+                  <span>{tab.label}</span>
+                  {tab.id !== "overview" &&
+                    (tab.badge !== undefined ? (
+                      <span
+                        className={cn(
+                          "ml-1.5 inline-flex items-center justify-center rounded py-0.5 text-[11px] font-medium tabular-nums",
+                          tab.id === "brief" ? "w-14" : "w-7",
+                          active
+                            ? "bg-zinc-900/60 text-zinc-200"
+                            : "bg-zinc-800 text-zinc-300"
+                        )}
+                      >
+                        {tab.badge}
+                      </span>
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="ml-1.5 inline-block w-14"
+                      />
+                    ))}
                 </span>
               </button>
             );
@@ -577,18 +596,7 @@ export function ThreatAnalysisView({
 
       {/* Tab Content with exit + centered PanelSpinner + enter transition */}
       <AnimatePresence mode="wait">
-        {tabTransition.isTransitioning ? (
-          <motion.div
-            key={`tab-loading-${pendingTab}`}
-            variants={PAGE_VARIANTS}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="glass-panel rounded-xl"
-          >
-            <PanelSpinner className="min-h-[360px]" label="Loading section" />
-          </motion.div>
-        ) : activeTab === "overview" ? (
+        {activeTab === "overview" ? (
           <motion.div
             key="tab-overview"
             variants={STAGGER_CONTAINER(0.05)}
@@ -664,9 +672,9 @@ export function ThreatAnalysisView({
 
             <motion.div
               variants={STAGGER_ITEM}
-              className="glass-panel glass-panel-interactive flex flex-col rounded-xl p-6 lg:col-span-8"
+              className="flex min-w-0 flex-col lg:col-span-8"
             >
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between border-b border-zinc-800/60 pb-3">
                 <h3 className="text-base font-medium text-zinc-200">
                   Affected Entities &amp; Detections
                 </h3>
@@ -676,7 +684,7 @@ export function ThreatAnalysisView({
                   onClick={handleToggleSort}
                   className={cn(
                     "press-physics inline-flex items-center rounded px-2 py-1 text-xs font-medium text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200",
-                    sortSpin && "pointer-events-none opacity-70"
+                    sortSpin && "pointer-events-none"
                   )}
                 >
                   <InlineSpinnerSlot
@@ -684,27 +692,40 @@ export function ThreatAnalysisView({
                     size={14}
                     className="text-orange-400"
                   />
-                  <span className="mr-1.5">
-                    Sort by {sortBy === "level" ? "Max Level" : "Alert Count"}
+                  <span
+                    className={cn(
+                      "inline-flex items-center transition-opacity duration-150",
+                      sortSpin && "opacity-0"
+                    )}
+                  >
+                    <span className="mr-1.5">
+                      Sort by {sortBy === "level" ? "Max Level" : "Alert Count"}
+                    </span>
+                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="w-full overflow-x-auto">
-                <table className="w-full border-collapse text-left">
+                <table className="w-full table-fixed border-collapse text-left">
+                  <colgroup>
+                    <col className="w-[12%]" />
+                    <col className="w-[52%]" />
+                    <col className="w-[18%]" />
+                    <col className="w-[18%]" />
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-zinc-800/60">
-                      <th className="py-3 pr-3 text-xs font-medium text-zinc-400">
+                      <th className="truncate py-3 pr-3 text-xs font-medium text-zinc-400">
                         Rule ID
                       </th>
-                      <th className="py-3 pr-3 text-xs font-medium text-zinc-400">
+                      <th className="truncate py-3 pr-3 text-xs font-medium text-zinc-400">
                         Host / Detection
                       </th>
-                      <th className="py-3 pr-3 text-xs font-medium text-zinc-400">
+                      <th className="truncate py-3 pr-3 text-xs font-medium text-zinc-400">
                         Max Level
                       </th>
-                      <th className="py-3 text-right text-xs font-medium text-zinc-400">
+                      <th className="truncate py-3 text-right text-xs font-medium text-zinc-400">
                         Target IP
                       </th>
                     </tr>
@@ -717,20 +738,20 @@ export function ThreatAnalysisView({
                       );
                       const barColor =
                         item.maxLevel >= 12
-                          ? "bg-red-500"
+                          ? "bg-red-500/80"
                           : item.maxLevel >= 8
-                            ? "bg-orange-500"
+                            ? "bg-orange-400/70"
                             : item.maxLevel >= 5
-                              ? "bg-amber-500"
-                              : "bg-blue-500";
+                              ? "bg-zinc-400/70"
+                              : "bg-zinc-600/60";
                       const textColor =
                         item.maxLevel >= 12
-                          ? "text-red-300"
+                          ? "text-red-400"
                           : item.maxLevel >= 8
-                            ? "text-orange-300"
+                            ? "text-orange-300/85"
                             : item.maxLevel >= 5
-                              ? "text-amber-300"
-                              : "text-blue-300";
+                              ? "text-zinc-200"
+                              : "text-zinc-500";
 
                       return (
                         <motion.tr
@@ -755,11 +776,14 @@ export function ThreatAnalysisView({
                           }}
                           className="group cursor-pointer border-b border-zinc-800/40 transition-all duration-200 ease-out last:border-b-0 hover:bg-zinc-800/30 active:scale-[0.995]"
                         >
-                          <td className="py-3.5 pr-3 font-mono text-xs text-zinc-300">
+                          <td
+                            className="truncate py-3.5 pr-3 font-mono text-xs text-zinc-300"
+                            title={item.ruleId}
+                          >
                             {item.ruleId}
                           </td>
                           <td className="py-3.5 pr-3 text-zinc-200">
-                            <div className="flex items-center gap-2">
+                            <div className="flex min-w-0 items-center gap-2">
                               {item.agentName.includes("win") ? (
                                 <Monitor
                                   className="h-4 w-4 shrink-0 text-zinc-400"
@@ -771,10 +795,13 @@ export function ThreatAnalysisView({
                                   aria-hidden="true"
                                 />
                               )}
-                              <span className="truncate">
+                              <span
+                                className="min-w-0 flex-1 truncate"
+                                title={`${item.agentName}: ${item.description}`}
+                              >
                                 {item.agentName}: {item.description}
                               </span>
-                              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-300">
+                              <span className="shrink-0 rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-300">
                                 x{item.count}
                               </span>
                             </div>
@@ -799,7 +826,10 @@ export function ThreatAnalysisView({
                               </div>
                             </div>
                           </td>
-                          <td className="py-3.5 text-right font-mono text-xs text-zinc-400 transition-colors group-hover:text-zinc-200">
+                          <td
+                            className="truncate py-3.5 text-right font-mono text-xs text-zinc-400 transition-colors group-hover:text-zinc-200"
+                            title={item.targetIp}
+                          >
                             {item.targetIp}
                           </td>
                         </motion.tr>
@@ -822,9 +852,9 @@ export function ThreatAnalysisView({
 
             <motion.div
               variants={STAGGER_ITEM}
-              className="glass-panel rounded-xl p-6 lg:col-span-12"
+              className="min-w-0 lg:col-span-12"
             >
-              <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="mb-4 flex items-center justify-between gap-2 border-b border-zinc-800/60 pb-3">
                 <h3 className="text-base font-medium text-zinc-200">
                   Analyst Activity
                 </h3>
@@ -838,7 +868,7 @@ export function ThreatAnalysisView({
                   cluster yet.
                 </p>
               ) : (
-                <ul className="space-y-2">
+                <ul className="divide-y divide-zinc-800/60">
                   {[...(cluster.audit_log ?? [])]
                     .reverse()
                     .map((entry, idx) => (
@@ -854,7 +884,7 @@ export function ThreatAnalysisView({
                             ease: EASE_OUT_EXPO,
                           },
                         }}
-                        className="flex flex-col gap-1 rounded-lg border border-zinc-800/70 bg-zinc-950/60 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-1 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-[11px] text-zinc-400">
@@ -1047,8 +1077,8 @@ export function ThreatAnalysisView({
                     </h3>
                     <span
                       className={cn(
-                        "rounded px-2 py-0.5 text-xs font-medium",
-                        PRIORITY_BADGE[triage.severity]
+                        "text-xs",
+                        PRIORITY_TEXT[triage.severity]
                       )}
                     >
                       AI Severity: {triage.severity}
@@ -1213,7 +1243,7 @@ export function ThreatAnalysisView({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="glass-panel rounded-xl p-6"
+            className="min-w-0"
           >
             <EvidenceViewer
               alerts={cluster.alerts}

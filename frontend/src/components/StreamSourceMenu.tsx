@@ -16,6 +16,8 @@ interface StreamSourceMenuProps {
   connected: boolean;
   aiLabel: string;
   pulseId: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onSelect: (next: { kind: SourceKind; endpoint: string }) => Promise<void>;
 }
 
@@ -47,9 +49,10 @@ export function StreamSourceMenu({
   connected,
   aiLabel,
   pulseId,
+  open,
+  onOpenChange,
   onSelect,
 }: StreamSourceMenuProps) {
-  const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [customValue, setCustomValue] = useState("");
   const [customError, setCustomError] = useState<string | null>(null);
@@ -84,7 +87,7 @@ export function StreamSourceMenu({
         wrapperRef.current &&
         !wrapperRef.current.contains(event.target as Node)
       ) {
-        setOpen(false);
+        onOpenChange(false);
       }
     };
 
@@ -92,7 +95,7 @@ export function StreamSourceMenu({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.stopPropagation();
-        setOpen(false);
+        onOpenChange(false);
         triggerRef.current?.focus();
       }
     };
@@ -105,7 +108,7 @@ export function StreamSourceMenu({
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("keydown", handleKeyDown, true);
     };
-  }, [open]);
+  }, [open, onOpenChange]);
 
   const currentKind: SourceKind = status?.kind ?? "mock";
   const currentEndpoint = status?.endpoint ?? "deterministic-mock-v1";
@@ -113,7 +116,7 @@ export function StreamSourceMenu({
 
   const handleSelect = async (next: { kind: SourceKind; endpoint: string }) => {
     if (switching) return;
-    setOpen(false);
+    onOpenChange(false);
     triggerRef.current?.focus();
     if (
       next.kind === currentKind &&
@@ -301,7 +304,7 @@ export function StreamSourceMenu({
         onClick={(event) => {
           if (switching) return;
           triggerRipple(event);
-          setOpen((prev) => !prev);
+          onOpenChange(!open);
         }}
         className={cn(
           "group relative block w-full cursor-pointer space-y-1.5 overflow-hidden rounded-lg border border-zinc-800/70 bg-zinc-900/50 p-2.5 text-left transition-all duration-200 ease-out hover:border-zinc-700 hover:bg-zinc-900/80 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60",

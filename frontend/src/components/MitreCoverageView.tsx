@@ -11,7 +11,7 @@ import {
 import {
   cn,
   effectivePriority,
-  PRIORITY_BADGE,
+  PRIORITY_TEXT,
   TACTIC_ORDER,
 } from "@/lib/utils";
 import type { IncidentSummary } from "@/types/incident";
@@ -62,7 +62,7 @@ export function MitreCoverageView({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="glass-panel flex flex-col items-center justify-center gap-3 rounded-xl p-10 text-center"
+            className="flex flex-col items-center justify-center gap-3 border-y border-zinc-800/60 py-10 text-center"
           >
             <p className="text-sm font-medium text-zinc-200">
               No telemetry correlated yet.
@@ -100,8 +100,8 @@ export function MitreCoverageView({
                   key={tactic}
                   variants={STAGGER_ITEM}
                   className={cn(
-                    "glass-panel glass-panel-interactive flex flex-col justify-between rounded-xl p-4 hover:-translate-y-[1px]",
-                    active && "border-orange-500/30 bg-orange-950/15"
+                    "flex min-w-0 flex-col justify-between gap-3 border-b border-zinc-800/60 pb-4",
+                    active && "border-orange-500/25"
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -120,7 +120,7 @@ export function MitreCoverageView({
                     </span>
                   </div>
 
-                  <div className="mt-3 space-y-1.5">
+                  <div className="mt-2 divide-y divide-zinc-800/40">
                     {matched.length === 0 ? (
                       <p className="text-xs text-zinc-500">No detections</p>
                     ) : (
@@ -136,27 +136,32 @@ export function MitreCoverageView({
                               onSelectIncident(inc.cluster_id);
                             }}
                             className={cn(
-                              "press-physics flex w-full items-center justify-between rounded-md border border-zinc-800/80 bg-zinc-950/70 px-2.5 py-1.5 text-left text-xs hover:border-zinc-700 hover:bg-zinc-900",
-                              isOpening && "pointer-events-none opacity-70"
+                              "press-physics flex w-full items-center justify-between gap-2 rounded px-1 py-1.5 text-left text-xs hover:bg-zinc-900/60",
+                              isOpening && "pointer-events-none"
                             )}
                           >
-                            <span className="flex items-center font-mono text-zinc-200">
-                              <InlineSpinnerSlot
-                                loading={isOpening}
-                                size={14}
-                                className="text-orange-400"
-                              />
-                              <span>
-                                {inc.cluster_id} ({inc.entity_key})
-                              </span>
-                            </span>
+                            <InlineSpinnerSlot
+                              loading={isOpening}
+                              size={14}
+                              className="text-orange-400"
+                            />
                             <span
                               className={cn(
-                                "rounded px-1.5 py-0.5 text-[10px] font-medium",
-                                PRIORITY_BADGE[effectivePriority(inc)]
+                                "flex min-w-0 flex-1 items-center justify-between gap-2 transition-opacity duration-150",
+                                isOpening && "opacity-0"
                               )}
                             >
-                              {effectivePriority(inc)}
+                              <span className="truncate font-mono text-zinc-200">
+                                {inc.cluster_id} ({inc.entity_key})
+                              </span>
+                              <span
+                                className={cn(
+                                  "shrink-0 text-[11px]",
+                                  PRIORITY_TEXT[effectivePriority(inc)]
+                                )}
+                              >
+                                {effectivePriority(inc)}
+                              </span>
                             </span>
                           </button>
                         );

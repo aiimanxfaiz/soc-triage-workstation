@@ -8,6 +8,8 @@ import type { AnalystTier } from "@/types/incident";
 
 interface ProfileMenuProps {
   tier: AnalystTier;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onTierChange: (tier: AnalystTier) => void;
   onDemoLogout: () => void;
 }
@@ -17,10 +19,11 @@ interface ProfileMenuProps {
  */
 export function ProfileMenu({
   tier,
+  open,
+  onOpenChange,
   onTierChange,
   onDemoLogout,
 }: ProfileMenuProps) {
-  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [switchingTier, setSwitchingTier] = useState<AnalystTier | null>(null);
 
@@ -60,7 +63,7 @@ export function ProfileMenu({
         !wrapperRef.current.contains(event.target as Node)
       ) {
         if (!busy) {
-          setOpen(false);
+          onOpenChange(false);
         }
       }
     };
@@ -70,7 +73,7 @@ export function ProfileMenu({
       if (event.key === "Escape") {
         event.stopPropagation();
         if (!busy) {
-          setOpen(false);
+          onOpenChange(false);
           triggerRef.current?.focus();
         }
       }
@@ -84,7 +87,7 @@ export function ProfileMenu({
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("keydown", handleKeyDown, true);
     };
-  }, [open, busy]);
+  }, [open, busy, onOpenChange]);
 
   const handleLogoutClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (busy) return;
@@ -93,7 +96,7 @@ export function ProfileMenu({
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       setPending(false);
-      setOpen(false);
+      onOpenChange(false);
       onDemoLogout();
       triggerRef.current?.focus();
     }, 600);
@@ -109,7 +112,7 @@ export function ProfileMenu({
     tierTimerRef.current = window.setTimeout(() => {
       tierTimerRef.current = null;
       setSwitchingTier(null);
-      setOpen(false);
+      onOpenChange(false);
       onTierChange(nextTier);
       triggerRef.current?.focus();
     }, 300);
@@ -190,12 +193,17 @@ export function ProfileMenu({
                           />
                         </motion.span>
                       )}
-                      <span className="relative z-10 inline-flex items-center">
-                        <InlineSpinnerSlot
-                          loading={isSpinning}
-                          size={14}
-                          className="text-orange-400"
-                        />
+                      <InlineSpinnerSlot
+                        loading={isSpinning}
+                        size={14}
+                        className="text-orange-400"
+                      />
+                      <span
+                        className={cn(
+                          "relative z-10 inline-flex items-center transition-opacity duration-150",
+                          isSpinning && "opacity-0"
+                        )}
+                      >
                         <span>{opt.label}</span>
                       </span>
                     </button>
@@ -217,7 +225,7 @@ export function ProfileMenu({
                 disabled={busy}
                 onClick={(event) => {
                   triggerRipple(event);
-                  setOpen(false);
+                  onOpenChange(false);
                   triggerRef.current?.focus();
                 }}
                 className="press-physics flex-1 min-h-[36px] cursor-pointer rounded-md border border-zinc-700 bg-zinc-800/60 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
@@ -253,7 +261,7 @@ export function ProfileMenu({
         onClick={(event) => {
           triggerRipple(event);
           if (!busy) {
-            setOpen((prev) => !prev);
+            onOpenChange(!open);
           }
         }}
         className="relative flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-lg px-2 py-2 text-left transition-all duration-200 ease-out hover:bg-zinc-900/70 active:scale-[0.98]"

@@ -20,11 +20,13 @@ export function effectivePriority(inc: {
   return inc.effective_priority ?? inc.priority_level;
 }
 
-export const PRIORITY_BADGE: Record<Priority, string> = {
-  Critical: "bg-red-500/15 text-red-300 border border-red-500/30",
-  High: "bg-orange-500/15 text-orange-300 border border-orange-500/30",
-  Medium: "bg-amber-500/15 text-amber-300 border border-amber-500/30",
-  Low: "bg-blue-500/15 text-blue-300 border border-blue-500/30",
+// Priority is rendered as plain colored text, never a bordered pill. The palette
+// is deliberately muted so severity reads clearly without glowing on the dark canvas.
+export const PRIORITY_TEXT: Record<Priority, string> = {
+  Critical: "text-red-400 font-semibold",
+  High: "text-orange-300/85 font-semibold",
+  Medium: "text-zinc-200 font-medium",
+  Low: "text-zinc-500 font-medium",
 };
 
 export const STATUS_CLASS: Record<TriageStatus, string> = {
@@ -46,10 +48,10 @@ export function rbaPercent(score: number): number {
 }
 
 export function rbaBarColor(score: number): string {
-  if (score >= 25) return "bg-red-500";
-  if (score >= 16) return "bg-orange-500";
-  if (score >= 9) return "bg-amber-500";
-  return "bg-blue-500";
+  if (score >= 25) return "bg-red-500/80";
+  if (score >= 16) return "bg-orange-400/70";
+  if (score >= 9) return "bg-zinc-400/70";
+  return "bg-zinc-600/60";
 }
 
 export function formatRelative(iso: string, nowMs: number): string {
@@ -88,9 +90,11 @@ export const TACTIC_ORDER: readonly string[] = [
   "Impact",
 ];
 
+// Numeric Wazuh rule-level chips are the same 4-tier severity encoding as
+// Critical/High/Medium/Low, so they share the unified palette (tinted chips).
 export function levelClass(level: number): string {
-  if (level >= 12) return "bg-red-500/15 text-red-300 border border-red-500/30";
-  if (level >= 8) return "bg-orange-500/15 text-orange-300 border border-orange-500/30";
-  if (level >= 5) return "bg-amber-500/15 text-amber-300 border border-amber-500/30";
-  return "bg-zinc-800 text-zinc-200 border border-zinc-700";
+  if (level >= 12) return "bg-red-500/15 text-red-400 border border-red-500/30";
+  if (level >= 8) return "bg-orange-400/15 text-orange-300/85 border border-orange-400/30";
+  if (level >= 5) return "bg-zinc-400/15 text-zinc-200 border border-zinc-400/30";
+  return "bg-zinc-600/15 text-zinc-500 border border-zinc-600/30";
 }

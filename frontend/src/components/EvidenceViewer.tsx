@@ -89,13 +89,21 @@ const EvidenceRow = memo(function EvidenceRow({
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </motion.span>
         </td>
-        <td className="whitespace-nowrap px-3 py-3 font-mono text-zinc-400">
+        <td
+          className="truncate px-3 py-3 font-mono text-zinc-400"
+          title={formatTime(alert.timestamp).replace(" UTC", "")}
+        >
           {formatTime(alert.timestamp).replace(" UTC", "")}
         </td>
-        <td className="whitespace-nowrap px-3 py-3 font-mono font-medium text-amber-300">
+        <td
+          className="truncate px-3 py-3 font-mono font-medium text-amber-300"
+          title={alert.alert_id}
+        >
           {alert.alert_id}
         </td>
-        <td className="px-3 py-3 font-mono text-zinc-300">{alert.rule_id}</td>
+        <td className="truncate px-3 py-3 font-mono text-zinc-300" title={alert.rule_id}>
+          {alert.rule_id}
+        </td>
         <td className="px-3 py-3">
           <span
             className={cn(
@@ -106,11 +114,19 @@ const EvidenceRow = memo(function EvidenceRow({
             L{alert.rule_level}
           </span>
         </td>
-        <td className="whitespace-nowrap px-3 py-3 font-mono text-zinc-300">
+        <td
+          className="truncate px-3 py-3 font-mono text-zinc-300"
+          title={`${alert.src_ip || "local"} -> ${alert.dst_ip || "-"}`}
+        >
           {alert.src_ip || "local"} -&gt; {alert.dst_ip || "-"}
         </td>
-        <td className="px-3 py-3 text-zinc-400">{alert.agent_name}</td>
-        <td className="px-3 py-3 text-xs text-zinc-200">
+        <td className="truncate px-3 py-3 text-zinc-400" title={alert.agent_name}>
+          {alert.agent_name}
+        </td>
+        <td
+          className="truncate px-3 py-3 text-xs text-zinc-200"
+          title={alert.rule_description}
+        >
           {alert.rule_description}
         </td>
       </motion.tr>
@@ -140,7 +156,7 @@ const EvidenceRow = memo(function EvidenceRow({
                       {alert.alert_id}
                     </span>
                   </div>
-                  <pre className="max-h-72 overflow-auto rounded-lg border border-zinc-800 bg-[#050505] p-3.5 font-mono text-[11px] leading-relaxed text-zinc-200">
+                  <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-zinc-800 bg-[#050505] p-3.5 font-mono text-[11px] leading-relaxed text-zinc-200">
                     {formattedJson}
                   </pre>
                 </div>
@@ -315,12 +331,22 @@ export const EvidenceViewer = memo(function EvidenceViewer({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="overflow-x-auto rounded-lg border border-zinc-800/70 bg-zinc-950/50"
+            className="overflow-x-auto"
           >
-            <table className="w-full border-collapse text-left">
+            <table className="w-full table-fixed border-collapse text-left">
+              <colgroup>
+                <col className="w-[4%]" />
+                <col className="w-[14%]" />
+                <col className="w-[12%]" />
+                <col className="w-[8%]" />
+                <col className="w-[7%]" />
+                <col className="w-[18%]" />
+                <col className="w-[12%]" />
+                <col className="w-[25%]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-zinc-800/60">
-                  <th className="w-8 px-3 py-3 text-xs font-medium text-zinc-400">
+                  <th className="px-3 py-3 text-xs font-medium text-zinc-400">
                     <span className="sr-only">Expand</span>
                   </th>
                   <th className="px-3 py-3 text-xs font-medium text-zinc-400">

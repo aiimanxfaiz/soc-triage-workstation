@@ -10,7 +10,7 @@ import {
   STAGGER_ITEM,
   triggerRipple,
 } from "@/lib/motion";
-import { cn, formatTime, PRIORITY_BADGE } from "@/lib/utils";
+import { cn, formatTime, PRIORITY_TEXT } from "@/lib/utils";
 import type { AuditAction, IncidentSummary, StatusResponse } from "@/types/incident";
 
 const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
@@ -120,8 +120,8 @@ export function StateFenceView({
       </motion.div>
 
       {/* Guarded Triage Audit Trail */}
-      <section className="glass-panel rounded-xl p-6">
-        <h2 className="mb-4 text-base font-medium text-zinc-200">
+      <section className="min-w-0">
+        <h2 className="mb-4 border-b border-zinc-800/60 pb-3 text-base font-medium text-zinc-200">
           Guardrail Audit Trail ({triaged.length} triaged cluster(s))
         </h2>
         <AnimatePresence mode="wait">
@@ -144,7 +144,7 @@ export function StateFenceView({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="space-y-3"
+              className="divide-y divide-zinc-800/60"
             >
               {triaged.map((inc) => {
                 const res = inc.triage_result!;
@@ -153,7 +153,7 @@ export function StateFenceView({
                   <motion.div
                     key={inc.cluster_id}
                     variants={STAGGER_ITEM}
-                    className="rounded-lg border border-zinc-800/70 bg-zinc-950/70 p-4"
+                    className="py-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
@@ -177,7 +177,7 @@ export function StateFenceView({
                           }}
                           className={cn(
                             "press-physics inline-flex items-center rounded px-1.5 py-0.5 font-mono text-sm font-medium text-zinc-100 hover:bg-zinc-900 hover:text-orange-300",
-                            isOpening && "pointer-events-none opacity-70"
+                            isOpening && "pointer-events-none"
                           )}
                         >
                           <InlineSpinnerSlot
@@ -185,15 +185,20 @@ export function StateFenceView({
                             size={14}
                             className="text-orange-400"
                           />
-                          <span>
+                          <span
+                            className={cn(
+                              "transition-opacity duration-150",
+                              isOpening && "opacity-0"
+                            )}
+                          >
                             {inc.cluster_id}: {inc.entity_key}
                           </span>
                         </button>
                       </div>
                       <span
                         className={cn(
-                          "rounded px-2 py-0.5 text-xs font-medium",
-                          PRIORITY_BADGE[res.severity]
+                          "text-xs",
+                          PRIORITY_TEXT[res.severity]
                         )}
                       >
                         Final Severity: {res.severity}
@@ -215,8 +220,8 @@ export function StateFenceView({
       </section>
 
       {/* Live Spotlighted Prompt Inspector */}
-      <section className="glass-panel space-y-4 rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="min-w-0 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/60 pb-3">
           <div>
             <h2 className="text-base font-medium text-zinc-200">
               Live Prompt &amp; Sanitizer Inspector
@@ -299,7 +304,7 @@ export function StateFenceView({
                 <p className="mb-1.5 text-xs font-medium text-zinc-300">
                   Spotlighted User Telemetry Payload
                 </p>
-                <pre className="max-h-72 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 font-mono text-[11px] leading-relaxed text-zinc-300">
+                <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-zinc-800 bg-zinc-950 p-3.5 font-mono text-[11px] leading-relaxed text-zinc-300">
                   {promptData.user}
                 </pre>
               </div>
@@ -309,8 +314,8 @@ export function StateFenceView({
       </section>
 
       {/* Analyst Decisions Cross-Cluster Audit Log */}
-      <section className="glass-panel space-y-4 rounded-xl p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <section className="min-w-0 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-800/60 pb-3">
           <div>
             <h2 className="text-base font-medium text-zinc-200">
               Analyst Decisions ({auditEntries.length})
@@ -347,7 +352,7 @@ export function StateFenceView({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="space-y-2"
+              className="divide-y divide-zinc-800/60"
             >
               {auditEntries.map((entry, idx) => {
                 const isOpening = pendingRowId === entry.cluster_id;
@@ -355,7 +360,7 @@ export function StateFenceView({
                   <motion.li
                     key={`${entry.timestamp}-${entry.cluster_id}-${idx}`}
                     variants={STAGGER_ITEM}
-                    className="flex flex-col gap-1.5 rounded-lg border border-zinc-800/70 bg-zinc-950/60 p-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="font-mono text-[11px] text-zinc-400">
@@ -370,7 +375,7 @@ export function StateFenceView({
                         }}
                         className={cn(
                           "press-physics inline-flex items-center rounded px-1.5 py-0.5 font-mono text-xs font-medium text-orange-300 hover:bg-zinc-900",
-                          isOpening && "pointer-events-none opacity-70"
+                          isOpening && "pointer-events-none"
                         )}
                       >
                         <InlineSpinnerSlot
@@ -378,7 +383,14 @@ export function StateFenceView({
                           size={12}
                           className="text-orange-400"
                         />
-                        <span>{entry.cluster_id}</span>
+                        <span
+                          className={cn(
+                            "transition-opacity duration-150",
+                            isOpening && "opacity-0"
+                          )}
+                        >
+                          {entry.cluster_id}
+                        </span>
                       </button>
                       <span className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-[11px] font-medium text-zinc-200">
                         {AUDIT_ACTION_LABEL[entry.action]}

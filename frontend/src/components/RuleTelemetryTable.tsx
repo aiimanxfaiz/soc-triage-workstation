@@ -75,8 +75,8 @@ export function RuleTelemetryTable({
   }, [alerts]);
 
   return (
-    <div className="glass-panel rounded-xl p-6">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+    <div className="min-w-0">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-800/60 pb-3">
         <div>
           <h3 className="text-base font-medium text-zinc-200">
             Rule Telemetry
@@ -91,8 +91,19 @@ export function RuleTelemetryTable({
         </span>
       </div>
 
-      <div className="max-h-80 overflow-auto rounded-lg border border-zinc-800/70">
-        <table className="w-full border-collapse text-left">
+      <div className="max-h-80 overflow-auto">
+        <table className="w-full table-fixed border-collapse text-left">
+          <colgroup>
+            <col className="w-[8%]" />
+            <col className="w-[22%]" />
+            <col className="w-[7%]" />
+            <col className="w-[9%]" />
+            <col className="w-[6%]" />
+            <col className="w-[11%]" />
+            <col className="w-[13%]" />
+            <col className="w-[14%]" />
+            <col className="w-[10%]" />
+          </colgroup>
           <thead className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/95">
             <tr>
               <th className="px-3 py-2.5 text-xs font-medium text-zinc-400">
@@ -148,10 +159,16 @@ export function RuleTelemetryTable({
                 }}
                 className="cursor-pointer transition-colors duration-150 hover:bg-zinc-900/80"
               >
-                <td className="px-3 py-2.5 font-mono font-medium text-zinc-200">
+                <td
+                  className="truncate px-3 py-2.5 font-mono font-medium text-zinc-200"
+                  title={row.ruleId}
+                >
                   {row.ruleId}
                 </td>
-                <td className="max-w-[240px] truncate px-3 py-2.5 text-zinc-200">
+                <td
+                  className="truncate px-3 py-2.5 text-zinc-200"
+                  title={row.description}
+                >
                   {row.description}
                 </td>
                 <td className="px-3 py-2.5">
@@ -170,7 +187,10 @@ export function RuleTelemetryTable({
                 <td className="px-3 py-2.5 text-right font-mono tabular-nums text-zinc-300">
                   {row.count}
                 </td>
-                <td className="px-3 py-2.5 font-mono text-zinc-300">
+                <td
+                  className="truncate px-3 py-2.5 font-mono text-zinc-300"
+                  title={row.decoder}
+                >
                   {row.decoder}
                 </td>
                 <td className="px-3 py-2.5">
@@ -194,7 +214,10 @@ export function RuleTelemetryTable({
                     </div>
                   )}
                 </td>
-                <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-zinc-400">
+                <td
+                  className="truncate px-3 py-2.5 font-mono text-[11px] text-zinc-400"
+                  title={`${formatTime(row.firstSeen).slice(11, 19)} → ${formatTime(row.lastSeen).slice(11, 19)}`}
+                >
                   {formatTime(row.firstSeen).slice(11, 19)} &rarr;{" "}
                   {formatTime(row.lastSeen).slice(11, 19)}
                 </td>

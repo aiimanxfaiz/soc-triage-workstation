@@ -187,13 +187,13 @@ export function SettingsView({ onNotify }: SettingsViewProps) {
     <div className="space-y-6 pb-20">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-center gap-2.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">
+            Operational Settings
+          </h1>
           <SlidersHorizontal
             className="h-5 w-5 text-orange-400"
             aria-hidden="true"
           />
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">
-            Operational Settings
-          </h1>
         </div>
         <span className="text-xs font-medium text-zinc-400">
           Updates recalculate live incident queue RBA scores immediately

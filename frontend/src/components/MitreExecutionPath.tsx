@@ -113,7 +113,7 @@ export function MitreExecutionPath({
                   onClick={(e) => onCitationClick(e, step.alertId)}
                   className={cn(
                     "press-physics inline-flex shrink-0 items-center self-start rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-300 hover:border-amber-400 hover:bg-amber-500/25 sm:self-auto",
-                    isLoading && "pointer-events-none opacity-70"
+                    isLoading && "pointer-events-none"
                   )}
                 >
                   <InlineSpinnerSlot
@@ -121,7 +121,14 @@ export function MitreExecutionPath({
                     size={12}
                     className="text-amber-300"
                   />
-                  <span>[{step.alertId}]</span>
+                  <span
+                    className={cn(
+                      "transition-opacity duration-150",
+                      isLoading && "opacity-0"
+                    )}
+                  >
+                    [{step.alertId}]
+                  </span>
                 </button>
               </motion.li>
             );

@@ -81,7 +81,15 @@
 .press-physics {
   position: relative;
   overflow: hidden;
-  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* Transition only paint/physics properties. `all` used to animate layout
+     dimensions (e.g. spinner slots), which caused row-wide shifts. */
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 150ms ease-out;
 }
 
 .press-physics:active:not(:disabled) {

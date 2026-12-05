@@ -137,8 +137,20 @@ export const AnimatedSelect = memo(function AnimatedSelect({
           triggerClassName
         )}
       >
-        <span className="flex items-center truncate">
-          {selected?.dotClass ? (
+        {!selected?.dotClass && (
+          <InlineSpinnerSlot
+            loading={loading}
+            size={14}
+            className="text-orange-400"
+          />
+        )}
+        <span
+          className={cn(
+            "flex items-center truncate transition-opacity duration-150",
+            !selected?.dotClass && loading && "opacity-0"
+          )}
+        >
+          {selected?.dotClass && (
             <IconSpinnerSwap
               loading={loading}
               size={14}
@@ -153,12 +165,6 @@ export const AnimatedSelect = memo(function AnimatedSelect({
                   aria-hidden="true"
                 />
               }
-            />
-          ) : (
-            <InlineSpinnerSlot
-              loading={loading}
-              size={14}
-              className="text-orange-400"
             />
           )}
           <span className="truncate">{selected?.label ?? value}</span>
